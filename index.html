@@ -520,7 +520,7 @@ function recalcDesdeAnticipo(){
   document.getElementById('cp_sal').textContent=sal>=0?usd(sal):'⚠️ Anticipo mayor al total';
   document.getElementById('cp_hex').textContent=usd(Math.round(monto*0.20*100)/100);
   document.getElementById('cp_tot').textContent=usd(monto);
-  if(fecha){const d=new Date(fecha+'T12:00:00');d.setDate(d.getDate()-15);document.getElementById('cp_fl').textContent=fmtDate(d.toISOString().split('T')[0]);}
+  if(fecha){const d=new Date(fecha+'T12:00:00');document.getElementById('cp_fl').textContent=fmtDate(d.toISOString().split('T')[0]);}
   else document.getElementById('cp_fl').textContent='(ingresa fecha del evento)';
 }
 function toggleTipo(){
@@ -540,7 +540,7 @@ async function crearContrato(){
   btn.disabled=true;btn.textContent='Guardando...';
   const ant=parseFloat(document.getElementById('f_anticipo').value)||Math.round(monto/3*100)/100;
   const sal=Math.round((monto-ant)*100)/100;
-  const d=new Date(fecha+'T12:00:00');d.setDate(d.getDate()-15);
+  const d=new Date(fecha+'T12:00:00');
   const tipo=document.getElementById('f_tipo').value;
   const barNombre=tipo==='bar'?(document.getElementById('f_bar_nombre').value.trim()||null):null;
   const barSets=tipo==='bar'?(parseInt(document.getElementById('f_bar_sets').value)||3):null;
@@ -597,7 +597,7 @@ async function verDetalle(id){
       <div class="ef"><label>Duración</label><span>${c.duracion_horas} hrs</span></div>
       <div class="ef"><label>Monto total</label><span>${usd(c.monto_total)}</span></div>
       <div class="ef"><label>Anticipo</label><span>${usd(c.anticipo)}</span></div>
-      <div class="ef"><label>Saldo antes del</label><span>${fmtDate(c.fecha_limite_saldo)}</span></div>
+      <div class="ef"><label>Saldo el día</label><span>${fmtDate(c.fecha_limite_saldo)}</span></div>
       <div class="ef full"><label>Sonido e iluminación</label><span>${c.incluye_sonido?'Incluido — SinSentido lo provee':'No incluido — contratante provee equipo'}</span></div>
       ${c.extras?`<div class="ef full"><label>Extras / Riders</label><span style="white-space:pre-line">${c.extras}</span></div>`:''}
       ${c.firmado_at?`<div class="ef full"><label>Firmado el</label><span>${new Date(c.firmado_at).toLocaleString('es-MX')}</span></div>`:''}
@@ -647,7 +647,7 @@ async function loadClienteView(id){
     <div class="card">
       <div class="slabel">Segunda. — Contraprestación económica</div>
       <div class="pay-row"><div class="pl">Anticipo <small>Pagadero al momento de la firma</small></div><div class="pa">${usd(c.anticipo)}</div></div>
-      <div class="pay-row"><div class="pl">Saldo <small>A más tardar el ${fmtDate(c.fecha_limite_saldo)}</small></div><div class="pa">${usd(c.saldo)}</div></div>
+      <div class="pay-row"><div class="pl">Saldo <small>El día del evento, ${fmtDate(c.fecha_limite_saldo)}, antes de iniciar la presentación</small></div><div class="pa">${usd(c.saldo)}</div></div>
       <div class="pay-row total"><div class="pl">Total del contrato</div><div class="pa">${usd(c.monto_total)}</div></div>
       <p style="margin-top:12px;font-size:10px;color:var(--mid);line-height:1.65">Medios de pago: ${c.medio_pago}. Los pagos se considerarán efectuados hasta que EL CONTRATADO confirme su recepción por escrito. El incumplimiento del saldo facultará a SinSentido para suspender la presentación sin responsabilidad y sin devolución del anticipo.</p>
     </div>
@@ -660,13 +660,12 @@ async function loadClienteView(id){
       ${esBar && c.bar_garantia ? `<div class="clause"><strong>Primera Bis. — Garantía mínima del establecimiento</strong>EL CONTRATANTE garantiza una afluencia o consumo mínimo de <b>${c.bar_garantia}</b>. En caso de no alcanzarse dicho mínimo, ello no afectará la contraprestación pactada a favor de EL CONTRATADO.</div>` : ''}
       <div class="clause"><strong>Tercera. — Horas adicionales</strong>Cada hora adicional genera un cargo del <b>20% del total pactado (${hex})</b>, pagadero en efectivo o Zelle antes del inicio de cada hora extra. Queda a entera discreción de EL CONTRATADO.</div>
       <div class="clause"><strong>Cuarta. — Equipo de sonido e iluminación</strong>${sonido}</div>
-      <div class="clause"><strong>Quinta. — Cancelación por parte del contratante</strong><b>a) Más de 60 días antes:</b> Se devuelve el anticipo completo (menos gastos bancarios).<br><b>b) Entre 30 y 60 días:</b> Se retiene el 50% del anticipo como indemnización.<br><b>c) Menos de 30 días o no presentación:</b> Se pierde la totalidad del anticipo. Si el saldo ya fue liquidado, no procede devolución. Si no fue cubierto, EL CONTRATANTE deberá el 50% del saldo como indemnización por apartado de fecha y pérdida de oportunidad.</div>
+      <div class="clause"><strong>Quinta. — Cancelación por parte del contratante</strong>El anticipo <b>no es reembolsable</b>. Si EL CONTRATANTE cancela, sin importar la anticipación, pierde la totalidad del anticipo.<br><b>Cancelación con menos de 30 días o no presentación:</b> Si el saldo ya fue liquidado, no procede devolución. Si no fue cubierto, EL CONTRATANTE deberá el 50% del saldo como indemnización por apartado de fecha y pérdida de oportunidad.</div>
       <div class="clause"><strong>Sexta. — Cancelación por parte de SinSentido</strong>SinSentido devolverá la totalidad del anticipo dentro de <b>diez (10) días hábiles</b>. Esta devolución será la única obligación sin reclamación adicional de daños o perjuicios.</div>
       <div class="clause"><strong>Séptima. — Fuerza mayor y caso fortuito</strong>a) Se devolverá el <b>50% del anticipo</b> como reconocimiento a gastos de logística.<br>b) Las partes podrán reprogramar, aplicando el anticipo restante a la nueva fecha.<br>c) La parte que invoque fuerza mayor deberá notificarlo dentro de <b>48 horas</b>, con documentación probatoria.</div>
       <div class="clause"><strong>Octava. — Propiedad intelectual y derechos de autor</strong>Las interpretaciones y composiciones son propiedad exclusiva de SinSentido. Queda prohibido: reproducir o comercializar el material sin consentimiento escrito; usar el nombre "SinSentido" de forma que denigre al conjunto; alterar grabaciones para atribuirle interpretaciones que no realizó.</div>
       <div class="clause"><strong>Novena. — Grabaciones y uso de imagen</strong>EL CONTRATANTE podrá grabar y fotografiar el evento para uso personal o promocional lícito. SinSentido conserva el derecho de usar material audiovisual del evento para su propia promoción. Ambas partes se obligan a un uso digno y no difamatorio.</div>
       <div class="clause"><strong>Décima. — Confidencialidad</strong>Las partes guardarán confidencialidad sobre los términos económicos. La violación generará una pena del <b>20% del valor total del contrato</b>.</div>
-      <div class="clause"><strong>Decimoprimera. — Sustitución de integrantes</strong>SinSentido garantiza mínimo <b>3 de sus 4 integrantes habituales</b>. En fuerza mayor podrá incorporar músicos sustitutos de nivel equivalente, notificando con <b>48 horas</b> de anticipación. No procede descuento sobre la contraprestación.</div>
       <div class="clause"><strong>Decimocuarta. — Pena convencional</strong>El incumplimiento económico generará una pena del <b>10% del monto insoluto por cada 7 días</b> de retraso, sin necesidad de requerimiento judicial.</div>
       <div class="clause"><strong>Decimosexta. — Validez electrónica</strong>Este contrato tiene plena validez cuando sea firmado electrónicamente, conforme a la legislación de comercio electrónico del Estado de Texas (UETA). La firma electrónica tiene el mismo valor que la firma autógrafa.</div>
       <div class="clause"><strong>Decimoséptima. — Jurisdicción</strong>Ley del <b>Estado de Texas, EUA</b>. Controversias: primero mediación certificada (30 días); si no se resuelve, <b>Tribunales del Condado de Harris, Houston, Texas</b>.</div>
@@ -819,7 +818,7 @@ async function descargarPDF(){
   // Pagos
   addLine('SEGUNDA. — CONTRAPRESTACIÓN ECONÓMICA',10,true,[201,162,39]);
   addLine(`Anticipo (al firmar): ${usdF(c.anticipo)}`);
-  addLine(`Saldo (a más tardar el ${fmtF(c.fecha_limite_saldo)}): ${usdF(c.saldo)}`);
+  addLine(`Saldo (el día del evento, ${fmtF(c.fecha_limite_saldo)}, antes de iniciar la presentación): ${usdF(c.saldo)}`);
   addLine(`TOTAL DEL CONTRATO: ${usdF(c.monto_total)}`,10,true);
   addLine(`Medios de pago: ${c.medio_pago||'Transferencia, cheque certificado, efectivo o Zelle'}`);
   addSpace();
@@ -828,13 +827,12 @@ async function descargarPDF(){
     ['PRIMERA. — OBJETO',`EL CONTRATADO se obliga a prestar sus servicios artísticos musicales en vivo el día ${fmtF(c.fecha_evento)} en ${c.lugar}, con una duración de ${c.duracion_horas} horas de música en vivo en modalidad de SETS, sin música grabada.`],
     ['TERCERA. — HORAS ADICIONALES',`Cada hora adicional genera un cargo del 20% del total pactado ($${(c.monto_total*0.20).toFixed(2)} USD), pagadero en efectivo o Zelle antes del inicio de cada hora extra.`],
     ['CUARTA. — SONIDO E ILUMINACIÓN',c.incluye_sonido?'EL CONTRATADO proveerá el equipo de sonido e iluminación necesario.':'EL CONTRATANTE deberá proveer equipo profesional con operador técnico calificado con al menos 24 horas de anticipación.'],
-    ['QUINTA. — CANCELACIÓN POR EL CONTRATANTE','Más de 60 días: devolución total del anticipo. Entre 30-60 días: retención del 50%. Menos de 30 días: pérdida total del anticipo.'],
+    ['QUINTA. — CANCELACIÓN POR EL CONTRATANTE','El anticipo no es reembolsable. Si EL CONTRATANTE cancela, sin importar la anticipación, pierde la totalidad del anticipo. Con menos de 30 días o no presentación, si el saldo no fue cubierto, deberá el 50% del saldo.'],
     ['SEXTA. — CANCELACIÓN POR SINSENTIDO','SinSentido devolverá la totalidad del anticipo dentro de 10 días hábiles.'],
     ['SÉPTIMA. — FUERZA MAYOR','Se devolverá el 50% del anticipo. Las partes podrán reprogramar aplicando el anticipo restante.'],
     ['OCTAVA. — PROPIEDAD INTELECTUAL','Las interpretaciones y composiciones son propiedad exclusiva de SinSentido.'],
     ['NOVENA. — GRABACIONES E IMAGEN','EL CONTRATANTE podrá grabar y fotografiar el evento para uso personal o promocional lícito.'],
     ['DÉCIMA. — CONFIDENCIALIDAD','Las partes guardarán confidencialidad sobre los términos económicos. La violación generará una pena del 20% del valor total.'],
-    ['DECIMOPRIMERA. — SUSTITUCIÓN','SinSentido garantiza mínimo 3 de sus 4 integrantes habituales.'],
     ['DECIMOCUARTA. — PENA CONVENCIONAL','El incumplimiento económico generará una pena del 10% del monto insoluto por cada 7 días de retraso.'],
     ['DECIMOSEXTA. — VALIDEZ ELECTRÓNICA','Este contrato tiene plena validez cuando sea firmado electrónicamente conforme a la legislación de Texas (UETA).'],
     ['DECIMOSÉPTIMA. — JURISDICCIÓN','Ley del Estado de Texas, EUA. Controversias: Tribunales del Condado de Harris, Houston, Texas.'],
